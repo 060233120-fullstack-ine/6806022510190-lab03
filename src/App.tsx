@@ -4,6 +4,12 @@
 //   - const items = loadItems();
 //   - ใส่ <EquipmentList items={items} />
 //   - แสดงบรรทัดสรุป "มีอุปกรณ์ 4 รายการ · ว่าง 2" นับที่ว่างด้วย listAvailable(items)
+import { EquipmentList } from "./components/EquipmentList";
+import { loadItems } from "./data/store";
+import { listAvailable } from "./domain/borrowRules";
+const items = loadItems();
+
+
 //
 // CP2 ยืม คืน ลบ
 //   - เปลี่ยน items เป็น useState<Equipment[]>(loadItems)
@@ -25,10 +31,16 @@
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 // const USER_ID = "ก้อง";
 
+
+
 export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+      </p>
+      <EquipmentList items={items} />
     </main>
   );
 }
