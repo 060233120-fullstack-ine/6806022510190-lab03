@@ -2,6 +2,8 @@
 // สัปดาห์ 5 จะเปลี่ยนไฟล์นี้ไปดึงข้อมูลจาก API แทน ไฟล์อื่นไม่ต้องแก้ตาม
 import type { Equipment } from "../types";
 
+const STORAGE_KEY = "items";
+
 // ข้อมูลชุดเดียวกับ public/data.json ของ Lab 1
 const lab1Data = [
   { id: 1, name: "กล้อง", available: true },
@@ -22,9 +24,44 @@ function fromLab1(row: { id: number; name: string; available: boolean }): Equipm
 // เก็บไว้ในหน่วยความจำ รีเฟรชหน้าแล้วกลับเป็นค่าเริ่มต้น (ตั้งใจ)
 let saved: Equipment[] = lab1Data.map(fromLab1);
 
+function isEquipment(value: unknown): value is Equipment {
+  if (typeof value !== "object" || value === null) return false;
+  if (!("id" in value) || !("name" in value) || !("status" in value)) return false;
+
+  return (
+    typeof value.id === "number" &&
+    Number.isInteger(value.id) &&
+    typeof value.name === "string" &&
+    (value.status === "available" || value.status === "borrowed") &&
+    (!("borrowedBy" in value) || typeof value.borrowedBy === "string")
+  );
+}
+
+function isEquipmentList(value: unknown): value is Equipment[] {
+  return Array.isArray(value) && value.every(isEquipment);
+}
+
+function loadStoredItems(): Equipment[] | null {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("ข้อมูลอุปกรณ์ใน localStorage ไม่ใช่ JSON ที่ถูกต้อง");
+  }
+
+  if (!isEquipmentList(parsed)) {
+    throw new Error("ข้อมูลอุปกรณ์ใน localStorage มีรูปแบบไม่ถูกต้อง");
+  }
+
+  return parsed;
+}
+
 /** อ่านรายการอุปกรณ์ทั้งหมด (ได้ array ชุดใหม่ทุกครั้ง) */
 export function loadItems(): Equipment[] {
-  return [...saved];
+  return [...(loadStoredItems() ?? saved)];
 }
 
 /** บันทึกรายการอุปกรณ์ทั้งชุด */
